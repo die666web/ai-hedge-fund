@@ -1,6 +1,6 @@
 # AI Hedge Fund
 
-This is a proof of concept for an AI-powered hedge fund.  The goal of this project is to explore the use of AI to make trading decisions.  This project is for **educational** purposes only and is not intended for real trading or investment.
+This is a proof of concept for an AI-powered hedge fund. The goal of this project is to explore the use of AI to make trading decisions. This project is for **educational** purposes only and is not intended for real trading or investment.
 
 This system employs several agents working together:
 
@@ -12,7 +12,7 @@ This system employs several agents working together:
 6. Michael Burry Agent - The Big Short contrarian who hunts for deep value
 7. Mohnish Pabrai Agent - The Dhandho investor, who looks for doubles at low risk
 8. Peter Lynch Agent - Practical investor who seeks "ten-baggers" in everyday businesses
-9. Phil Fisher Agent - Meticulous growth investor who uses deep "scuttlebutt" research 
+9. Phil Fisher Agent - Meticulous growth investor who uses deep "scuttlebutt" research
 10. Rakesh Jhunjhunwala Agent - The Big Bull of India
 11. Stanley Druckenmiller Agent - Macro legend who hunts for asymmetric opportunities with growth potential
 12. Warren Buffett Agent - The oracle of Omaha, seeks wonderful companies at a fair price
@@ -42,6 +42,7 @@ This project is for **educational and research purposes only**.
 By using this software, you agree to use it solely for learning purposes.
 
 ## Table of Contents
+
 - [How to Install](#how-to-install)
 - [How to Run](#how-to-run)
   - [⌨️ Command Line Interface](#️-command-line-interface)
@@ -64,12 +65,14 @@ cd ai-hedge-fund
 ### 2. Set up API keys
 
 Create a `.env` file for your API keys:
+
 ```bash
 # Create .env file for your API keys (in the root directory)
 cp .env.example .env
 ```
 
 Open and edit the `.env` file to add your API keys:
+
 ```bash
 # For running LLMs hosted by openai (gpt-4o, gpt-4o-mini, etc.)
 OPENAI_API_KEY=your-openai-api-key
@@ -78,7 +81,7 @@ OPENAI_API_KEY=your-openai-api-key
 FINANCIAL_DATASETS_API_KEY=your-financial-datasets-api-key
 ```
 
-**Important**: You must set at least one LLM API key (e.g. `OPENAI_API_KEY`, `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, or `DEEPSEEK_API_KEY`) for the hedge fund to work. 
+**Important**: You must set at least one LLM API key (e.g. `OPENAI_API_KEY`, `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, or `DEEPSEEK_API_KEY`) for the hedge fund to work.
 
 **Financial Data**: Data for AAPL, GOOGL, MSFT, NVDA, and TSLA is free and does not require an API key. For any other ticker, you will need to set the `FINANCIAL_DATASETS_API_KEY` in the .env file.
 
@@ -93,16 +96,19 @@ You can run the AI Hedge Fund directly via terminal. This approach offers more g
 #### Quick Start
 
 1. Install Poetry (if not already installed):
+
 ```bash
 curl -sSL https://install.python-poetry.org | python3 -
 ```
 
 2. Install dependencies:
+
 ```bash
 poetry install
 ```
 
 #### Run the AI Hedge Fund
+
 ```bash
 poetry run python src/main.py --ticker AAPL,MSFT,NVDA
 ```
@@ -120,13 +126,13 @@ poetry run python src/main.py --ticker AAPL,MSFT,NVDA --start-date 2024-01-01 --
 ```
 
 #### Run the Backtester
+
 ```bash
 poetry run python src/backtester.py --ticker AAPL,MSFT,NVDA
 ```
 
 **Example Output:**
 <img width="941" alt="Screenshot 2025-01-06 at 5 47 52 PM" src="https://github.com/user-attachments/assets/00e794ea-8628-44e6-9a84-8f8a31ad3b47" />
-
 
 Note: The `--ollama`, `--start-date`, and `--end-date` flags work for the backtester, as well!
 
@@ -138,7 +144,6 @@ Please see detailed instructions on how to install and run the web application [
 
 <img width="1721" alt="Screenshot 2025-06-28 at 6 41 03 PM" src="https://github.com/user-attachments/assets/b95ab696-c9f4-416c-9ad1-51feb1f5374b" />
 
-
 ## How to Contribute
 
 1. Fork the repository
@@ -147,7 +152,7 @@ Please see detailed instructions on how to install and run the web application [
 4. Push to the branch
 5. Create a Pull Request
 
-**Important**: Please keep your pull requests small and focused.  This will make it easier to review and merge.
+**Important**: Please keep your pull requests small and focused. This will make it easier to review and merge.
 
 ## Feature Requests
 
@@ -155,4 +160,10 @@ If you have a feature request, please open an [issue](https://github.com/virattt
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+# This project is licensed under the MIT License - see the LICENSE file for details.
+
+# ai-hedge-fund
+
+ai-hedge-fund
+
+> > > > > > > f794abec72c66b6dc026fe039233e79bcdd235d7
