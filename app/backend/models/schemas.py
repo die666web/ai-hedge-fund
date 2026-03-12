@@ -6,6 +6,26 @@ from enum import Enum
 from app.backend.services.graph import extract_base_agent_key
 
 
+class OHLCVData(BaseModel):
+    time: str
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: int
+
+
+class MarketDataRequest(BaseModel):
+    ticker: str
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+
+
+class MarketDataResponse(BaseModel):
+    ticker: str
+    data: List[OHLCVData]
+
+
 class FlowRunStatus(str, Enum):
     IDLE = "IDLE"
     IN_PROGRESS = "IN_PROGRESS"

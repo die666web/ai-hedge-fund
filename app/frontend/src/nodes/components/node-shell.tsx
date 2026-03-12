@@ -1,6 +1,7 @@
 import { Card, CardHeader } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { Handle, Position } from '@xyflow/react';
+import { Handle, Position, useReactFlow } from '@xyflow/react';
+import { X } from 'lucide-react';
 import { ReactNode } from 'react';
 
 export interface NodeShellProps {
@@ -33,6 +34,13 @@ export function NodeShell({
   width = 'w-64',
 }: NodeShellProps) {
   const isInProgress = status === 'IN_PROGRESS';
+  const { deleteElements } = useReactFlow();
+
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    deleteElements({ nodes: [{ id }] });
+  };
+
   return (
     <div
       className={cn(
@@ -65,9 +73,16 @@ export function NodeShell({
             )}>
               {icon}
             </div>
-            <div className="text-title font-semibold text-primary">
+            <div className="text-title font-semibold text-primary flex-1">
               {name || "Custom Component"}
             </div>
+            <button
+              onClick={handleDelete}
+              className="ml-auto p-1 rounded hover:bg-red-500/20 hover:text-red-500 text-muted-foreground transition-colors nodrag"
+              title="Xóa node"
+            >
+              <X size={14} />
+            </button>
           </CardHeader>
           {description && (
             <div className="px-3 py-2 text-subtitle text-primary text-left">

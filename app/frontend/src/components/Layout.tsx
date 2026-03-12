@@ -12,21 +12,24 @@ import { cn } from '@/lib/utils';
 import { SidebarStorageService } from '@/services/sidebar-storage';
 import { TabService } from '@/services/tab-service';
 import { ReactFlowProvider } from '@xyflow/react';
-import { ReactNode, useEffect, useState } from 'react';
-import { TopBar } from './layout/top-bar';
+import { ReactNode, useCallback, useEffect, useState } from 'react';
+import { NavItem, TopBar } from './layout/top-bar';
 
 // Create a LayoutContent component to access the FlowContext, TabsContext, and LayoutContext
 function LayoutContent({ children }: { children: ReactNode }) {
   const { reactFlowInstance } = useFlowContext();
   const { openTab } = useTabsContext();
   const { isBottomCollapsed, expandBottomPanel, collapseBottomPanel, toggleBottomPanel } = useLayoutContext();
-  
-  // Initialize sidebar states from storage service
-  const [isLeftCollapsed, setIsLeftCollapsed] = useState(() => 
-    SidebarStorageService.loadLeftSidebarState(false)
-  );
-  
-  const [isRightCollapsed, setIsRightCollapsed] = useState(() => 
+
+  // Track which nav item is "active" (only 'flows' toggles the sidebar)
+  const [activeNav, setActiveNav] = useState<NavItem | null>(() => {
+    const savedLeft = SidebarStorageService.loadLeftSidebarState(false);
+    return savedLeft ? null : 'flows';
+  });
+
+  const isLeftCollapsed = activeNav !== 'flows';
+
+  const [isRightCollapsed, setIsRightCollapsed] = useState(() =>
     SidebarStorageService.loadRightSidebarState(false)
   );
 
@@ -35,17 +38,34 @@ function LayoutContent({ children }: { children: ReactNode }) {
   const [rightSidebarWidth, setRightSidebarWidth] = useState(280);
   const [bottomPanelHeight, setBottomPanelHeight] = useState(300);
 
-  const handleSettingsClick = () => {
+  const handleSettingsClick = useCallback(() => {
     const tabData = TabService.createSettingsTab();
     openTab(tabData);
-  };
+  }, [openTab]);
+
+  const handleMarketClick = useCallback(() => {
+    const tabData = TabService.createMarketTab();
+    openTab(tabData);
+  }, [openTab]);
+
+  const handleNavClick = useCallback((item: NavItem) => {
+    if (item === 'market') {
+      handleMarketClick();
+      return;
+    }
+    if (item === 'settings') {
+      handleSettingsClick();
+      return;
+    }
+    // 'flows' — toggle the sidebar
+    setActiveNav(prev => prev === item ? null : item);
+  }, [handleMarketClick, handleSettingsClick]);
 
   // Add keyboard shortcuts for toggling sidebars and fit view
   useLayoutKeyboardShortcuts(
     () => setIsRightCollapsed(!isRightCollapsed), // Cmd+I for right sidebar
-    () => setIsLeftCollapsed(!isLeftCollapsed),   // Cmd+B for left sidebar
+    () => setActiveNav(prev => prev === 'flows' ? null : 'flows'), // Cmd+B for left sidebar
     () => reactFlowInstance.fitView({ padding: 0.1, duration: 500 }), // Cmd+O for fit view
-    // Note: undo/redo will be handled directly in the Flow component for now
     undefined, // undo
     undefined, // redo
     toggleBottomPanel, // Cmd+J for bottom panel
@@ -61,120 +81,91 @@ function LayoutContent({ children }: { children: ReactNode }) {
     SidebarStorageService.saveRightSidebarState(isRightCollapsed);
   }, [isRightCollapsed]);
 
-  // Calculate tab bar and bottom panel positioning based on actual sidebar widths
-  const getSidebarBasedStyle = () => {
-    let left = 0;
-    let right = 0;
-    
-    if (!isLeftCollapsed) {
-      left = leftSidebarWidth;
-    }
-    
-    if (!isRightCollapsed) {
-      right = rightSidebarWidth;
-    }
-    
-    return {
-      left: `${left}px`,
-      right: `${right}px`,
-    };
-  };
-
-  // Calculate main content positioning accounting for tab bar height
-  const getMainContentStyle = () => {
-    const tabBarHeight = 40; // Approximate tab bar height
-    let top = tabBarHeight;
-    let bottom = 0;
-    
-    if (!isBottomCollapsed) {
-      bottom = bottomPanelHeight;
-    }
-    
-    return {
-      top: `${top}px`,
-      bottom: `${bottom}px`,
-      left: '0',
-      right: '0',
-      width: 'auto',
-      height: 'auto',
-    };
-  };
-
   return (
-    <div className="flex h-screen w-screen overflow-hidden relative bg-background">
-      {/* VSCode-style Top Bar */}
+    <div className="flex flex-col h-screen w-screen overflow-hidden bg-background">
+      {/* Top Navbar — full width */}
       <TopBar
+        activeNav={activeNav}
         isLeftCollapsed={isLeftCollapsed}
         isRightCollapsed={isRightCollapsed}
         isBottomCollapsed={isBottomCollapsed}
-        onToggleLeft={() => setIsLeftCollapsed(!isLeftCollapsed)}
+        onNavClick={handleNavClick}
+        onToggleLeft={() => setActiveNav(prev => prev === 'flows' ? null : 'flows')}
         onToggleRight={() => setIsRightCollapsed(!isRightCollapsed)}
         onToggleBottom={toggleBottomPanel}
-        onSettingsClick={handleSettingsClick}
       />
 
-      {/* Tab Bar - positioned absolutely like bottom panel */}
-      <div 
-        className="absolute top-0 z-10 transition-all duration-200"
-        style={getSidebarBasedStyle()}
-      >
-        <TabBar />
-      </div>
+      {/* Everything below the navbar */}
+      <div className="flex-1 relative overflow-hidden">
+        {/* Tab Bar */}
+        <div
+          className="absolute top-0 z-10 transition-all duration-200"
+          style={{
+            left: !isLeftCollapsed ? `${leftSidebarWidth}px` : '0px',
+            right: !isRightCollapsed ? `${rightSidebarWidth}px` : '0px',
+          }}
+        >
+          <TabBar />
+        </div>
 
-      {/* Main content area */}
-      <main 
-        className="absolute inset-0 overflow-hidden" 
-        style={{
-          left: !isLeftCollapsed ? `${leftSidebarWidth}px` : '0px',
-          right: !isRightCollapsed ? `${rightSidebarWidth}px` : '0px',
-          top: '40px', // Tab bar height
-          bottom: !isBottomCollapsed ? `${bottomPanelHeight}px` : '0px',
-        }}
-      >
-        <TabContent className="h-full w-full" />
-      </main>
+        {/* Main content area */}
+        <main
+          className="absolute inset-0 overflow-hidden"
+          style={{
+            left: !isLeftCollapsed ? `${leftSidebarWidth}px` : '0px',
+            right: !isRightCollapsed ? `${rightSidebarWidth}px` : '0px',
+            top: '40px',
+            bottom: !isBottomCollapsed ? `${bottomPanelHeight}px` : '0px',
+          }}
+        >
+          <TabContent className="h-full w-full" />
+        </main>
 
-      {/* Floating left sidebar */}
-      <div className={cn(
-        "absolute top-0 left-0 z-30 h-full transition-transform",
-        isLeftCollapsed && "transform -translate-x-full opacity-0"
-      )}>
-        <LeftSidebar
-          isCollapsed={isLeftCollapsed}
-          onCollapse={() => setIsLeftCollapsed(true)}
-          onExpand={() => setIsLeftCollapsed(false)}
-          onWidthChange={setLeftSidebarWidth}
-        />
-      </div>
+        {/* Left sidebar (flows) */}
+        <div className={cn(
+          "absolute top-0 left-0 z-30 h-full transition-transform",
+          isLeftCollapsed && "transform -translate-x-full opacity-0"
+        )}>
+          <LeftSidebar
+            isCollapsed={isLeftCollapsed}
+            onCollapse={() => setActiveNav(null)}
+            onExpand={() => setActiveNav('flows')}
+            onWidthChange={setLeftSidebarWidth}
+          />
+        </div>
 
-      {/* Floating right sidebar */}
-      <div className={cn(
-        "absolute top-0 right-0 z-30 h-full transition-transform",
-        isRightCollapsed && "transform translate-x-full opacity-0"
-      )}>
-        <RightSidebar
-          isCollapsed={isRightCollapsed}
-          onCollapse={() => setIsRightCollapsed(true)}
-          onExpand={() => setIsRightCollapsed(false)}
-          onWidthChange={setRightSidebarWidth}
-        />
-      </div>
+        {/* Right sidebar (components) */}
+        <div className={cn(
+          "absolute top-0 right-0 z-30 h-full transition-transform",
+          isRightCollapsed && "transform translate-x-full opacity-0"
+        )}>
+          <RightSidebar
+            isCollapsed={isRightCollapsed}
+            onCollapse={() => setIsRightCollapsed(true)}
+            onExpand={() => setIsRightCollapsed(false)}
+            onWidthChange={setRightSidebarWidth}
+          />
+        </div>
 
-      {/* Bottom panel */}
-      <div 
-        className={cn(
-          "absolute bottom-0 z-20 transition-transform",
-          isBottomCollapsed && "transform translate-y-full opacity-0"
-        )}
-        style={getSidebarBasedStyle()}
-      >
-        <BottomPanel
-          isCollapsed={isBottomCollapsed}
-          onCollapse={collapseBottomPanel}
-          onExpand={expandBottomPanel}
-          onToggleCollapse={toggleBottomPanel}
-          onHeightChange={setBottomPanelHeight}
-        />
+        {/* Bottom panel */}
+        <div
+          className={cn(
+            "absolute bottom-0 z-20 transition-transform",
+            isBottomCollapsed && "transform translate-y-full opacity-0"
+          )}
+          style={{
+            left: !isLeftCollapsed ? `${leftSidebarWidth}px` : '0px',
+            right: !isRightCollapsed ? `${rightSidebarWidth}px` : '0px',
+          }}
+        >
+          <BottomPanel
+            isCollapsed={isBottomCollapsed}
+            onCollapse={collapseBottomPanel}
+            onExpand={expandBottomPanel}
+            onToggleCollapse={toggleBottomPanel}
+            onHeightChange={setBottomPanelHeight}
+          />
+        </div>
       </div>
     </div>
   );

@@ -6,7 +6,6 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_groq import ChatGroq
 from langchain_xai import ChatXAI
 from langchain_openai import ChatOpenAI, AzureChatOpenAI
-from langchain_openai import ChatOpenAI
 from langchain_gigachat import GigaChat
 from langchain_ollama import ChatOllama
 from enum import Enum
@@ -23,6 +22,7 @@ class ModelProvider(str, Enum):
     DEEPSEEK = "DeepSeek"
     GOOGLE = "Google"
     GROQ = "Groq"
+    HUGGINGFACE = "Hugging Face"
     META = "Meta"
     MISTRAL = "Mistral"
     OPENAI = "OpenAI"
@@ -236,3 +236,14 @@ def get_model(model_name: str, model_provider: ModelProvider, api_keys: dict = N
             print(f"Azure Deployment Name Error: Please make sure AZURE_OPENAI_DEPLOYMENT_NAME is set in your .env file.")
             raise ValueError("Azure OpenAI deployment name not found.  Please make sure AZURE_OPENAI_DEPLOYMENT_NAME is set in your .env file.")
         return AzureChatOpenAI(azure_endpoint=azure_endpoint, azure_deployment=azure_deployment_name, api_key=api_key, api_version="2024-10-21")
+    elif model_provider == ModelProvider.HUGGINGFACE:
+        api_key = (api_keys or {}).get("HUGGINGFACE_API_KEY") or os.getenv("HUGGINGFACE_API_KEY")
+        if not api_key:
+            print(f"API Key Error: Please make sure HUGGINGFACE_API_KEY is set in your .env file or provided via API keys.")
+            raise ValueError("Hugging Face API key not found. Please make sure HUGGINGFACE_API_KEY is set in your .env file or provided via API keys.")
+        # Use HF's OpenAI-compatible endpoint
+        return ChatOpenAI(
+            model=model_name,
+            api_key=api_key,
+            base_url="https://router.huggingface.co/v1",
+        )

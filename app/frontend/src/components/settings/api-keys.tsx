@@ -72,6 +72,13 @@ const LLM_API_KEYS: ApiKey[] = [
     description: 'For GigaChat models (GigaChat-2-Max, etc.)',
     url: 'https://github.com/ai-forever/gigachat',
     placeholder: 'your-gigachat-api-key'
+  },
+  {
+    key: 'HUGGINGFACE_API_KEY',
+    label: 'Hugging Face API',
+    description: 'For Hugging Face models (Qwen, Llama, Mistral, etc.)',
+    url: 'https://huggingface.co/settings/tokens',
+    placeholder: 'hf_your-huggingface-api-key'
   }
 ];
 
